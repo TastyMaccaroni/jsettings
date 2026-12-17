@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.tastymaccaroni.jsettings.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ToastManagerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

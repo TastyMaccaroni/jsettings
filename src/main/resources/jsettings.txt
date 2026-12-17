@@ -1,0 +1,78 @@
+# The settings this mod applies. Edit a value, commit, and GitHub builds a new jar.
+# Each line is applied ONCE per pack, so anything changed in-game afterwards sticks.
+# A line that changes here is applied again the next time the new jar runs.
+#
+# [modid]              lines go into options.txt, only if that mod is installed
+# [modid|othermod]     same, if at least one of them is installed
+# [modid some/file]    lines go into that .json or .toml config file instead
+
+[minecraft]
+# narrator off, no first-launch narrator screen, no Ctrl+B narrator hotkey
+narrator:0
+onboardAccessibility:false
+narratorHotkey:false
+
+# tutorials and warnings
+tutorialStep:none
+hideBundleTutorial:true
+joinedFirstServer:true
+skipMultiplayerWarning:true
+
+# sound (1.0 = 100%)
+soundCategory_master:1.0
+soundCategory_music:0.0
+soundCategory_record:0.64
+soundCategory_block:0.8
+soundCategory_weather:0.3
+soundCategory_hostile:0.8
+soundCategory_neutral:0.8
+soundCategory_ambient:0.5
+soundCategory_player:1.0
+
+# video
+# fov = (degrees - 70) / 40, so 0.75 is 100
+fov:0.75
+guiScale:3
+fullscreen:true
+enableVsync:false
+# 260 = unlimited
+maxFps:260
+# 1.0 = Bright
+gamma:1.0
+renderDistance:24
+simulationDistance:24
+
+# chat width = (pixels - 40) / 280, nudged up because the game rounds down: 140px
+chatWidth:0.359
+
+# keys
+key_key.saveToolbarActivator:key.keyboard.unknown
+key_key.loadToolbarActivator:key.keyboard.unknown
+
+# Essential loads its real mod late in startup, so its loader counts as having it
+[essential|essential-loader|essential-container]
+key_keybind.name.EMOTE_WHEEL:key.keyboard.r
+key_keybind.name.CHAT_PEEK:key.keyboard.unknown
+key_keybind.name.ESSENTIAL_FRIENDS:key.keyboard.unknown
+key_keybind.name.MENU_ACCESS:key.keyboard.unknown
+key_keybind.name.COSMETIC_STUDIO:key.keyboard.unknown
+
+# every Essential notification off: corner popups, message sound and the "Essential updated" popup
+[essential|essential-loader|essential-container essential/config.toml]
+notifications.general.disable_all_notifications:true
+notifications.general.online_friend_alert:false
+notifications.general.message_notifications:false
+notifications.general.group_message_notifications:false
+notifications.general.message_sound:false
+notifications.general.update_notifications:false
+
+[iris]
+key_iris.keybind.reload:key.keyboard.unknown
+key_iris.keybind.toggleShaders:key.keyboard.unknown
+key_iris.keybind.shaderPackSelection:key.keyboard.unknown
+key_iris.keybind.wireframe:key.keyboard.unknown
+
+# Cubes Without Borders: the fullscreen:true above becomes borderless windowed
+[cwb config/cwb.json]
+fullscreenMode:BORDERLESS
+preferredFullscreenMode:BORDERLESS
