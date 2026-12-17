@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "jsettings"
+version = "${version}"
+displayName = "JSettings"
+authors = "TastyMaccaroni"
+description = "Sets up JP's Minecraft settings the first time a pack is launched."
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.jsettings]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1]"
+ordering = "NONE"
+side = "CLIENT"

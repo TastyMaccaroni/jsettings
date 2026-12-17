@@ -1,0 +1,55 @@
+name: in-game self-test
+# Launches the normal (non-developer) game with the finished jar and the Forge versions of the same mods,
+# starting from a brand new pack with no options.txt, and checks the live settings at the title screen.
+on: [push, workflow_dispatch]
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install offscreen OpenGL and a command-line launcher
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
+          pip install -q "portablemc>=4,<5"
+      - name: Build
+        run: chmod +x ./gradlew && ./gradlew build --no-daemon -q
+      - name: Collect mods
+        run: |
+          mkdir -p game/mods && cp build/libs/jsettings-forge-*[0-9].jar game/mods/
+          python3 - <<'PY'
+          import json, urllib.request
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'TastyMaccaroni/jsettings CI'})).read()
+          for project in ('embeddium', 'oculus', 'cubes-without-borders', 'essential'):
+              found = json.loads(get(f'https://api.modrinth.com/v2/project/{project}/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D'))
+              if not found:
+                  print('using NOTHING for', project)
+                  continue
+              f = next((f for f in found[0]['files'] if f['primary']), found[0]['files'][0])
+              print('using', f['filename'])
+              open('game/mods/' + f['filename'], 'wb').write(get(f['url']))
+          PY
+      - name: Launch the game
+        run: |
+          timeout 900 xvfb-run -a -s "-screen 0 1920x1080x24" python3 -u .github/launch.py --main-dir "$PWD/mc" --work-dir "$PWD/game" \
+            start --jvm "$(which java)" --jvm-args "-Xmx3G -Djsettings.selftest=true" -u SettingsTester forge:1.20.1-47.4.0 > client.log 2>&1 || echo "game exit code $?"
+          grep -F "[JSettings" client.log || true
+          grep "game exit code" client.log || true
+          grep -qF "SelfTest] DONE" client.log || { echo "===== the game never finished the check ====="; tail -150 client.log | cut -c1-260; cat game/crash-reports/* 2>/dev/null | head -60; echo "===== debug.log ====="; tail -120 game/logs/debug.log | cut -c1-600; find . -name "hs_err*" -exec head -60 {} +; }
+          echo "===== options.txt after exit ====="; cat game/options.txt || true
+          echo "===== cwb.json ====="; cat game/config/cwb.json || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-results
+          path: |
+            client.log
+            game/options.txt
+            game/screenshots/
+      - name: Verdict
+        run: grep -q "SelfTest\] DONE pass=[0-9]* fail=0" client.log
