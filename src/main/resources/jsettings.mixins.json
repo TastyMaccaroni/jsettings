@@ -3,8 +3,7 @@
   "minVersion": "0.8",
   "package": "com.tastymaccaroni.jsettings.mixin",
   "plugin": "com.tastymaccaroni.jsettings.EarlyStart",
-  "refmap": "jsettings.refmap.json",
-  "compatibilityLevel": "JAVA_17",
-  "client": ["ToastComponentMixin", "KeyboardHandlerMixin"],
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ToastComponentMixin"],
   "injectors": {"defaultRequire": 1}
 }

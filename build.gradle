@@ -1,31 +1,19 @@
 plugins {
-	id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
-	id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+	id 'java-library'
+	id 'net.neoforged.moddev' version '2.0.107'
 }
 
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-minecraft { mappings channel: 'official', version: project.minecraft_version }
-
-mixin {
-	add sourceSets.main, 'jsettings.refmap.json'
-	config 'jsettings.mixins.json'
-}
-
-dependencies {
-	minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
-	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-}
+neoForge { version = project.neoforge_version }
 
 processResources {
 	inputs.property "version", project.version
-	filesMatching("META-INF/mods.toml") { expand "version": project.version }
+	filesMatching("META-INF/neoforge.mods.toml") { expand "version": project.version }
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.encoding = 'UTF-8' }
-
-jar { finalizedBy 'reobfJar' }

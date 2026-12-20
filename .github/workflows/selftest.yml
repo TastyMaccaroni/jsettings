@@ -1,5 +1,5 @@
 name: in-game self-test
-# Launches the normal (non-developer) game with the finished jar and the Forge versions of the same mods,
+# Launches the normal (non-developer) game with the finished jar and the NeoForge versions of the same mods,
 # starting from a brand new pack with no options.txt, and checks the live settings at the title screen.
 on: [push, workflow_dispatch]
 jobs:
@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - name: Install offscreen OpenGL and a command-line launcher
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
@@ -20,24 +20,28 @@ jobs:
         run: chmod +x ./gradlew && ./gradlew build --no-daemon -q
       - name: Collect mods
         run: |
-          mkdir -p game/mods && cp build/libs/jsettings-forge-*[0-9].jar game/mods/
+          mkdir -p game/mods && cp build/libs/jsettings-neoforge-*[0-9].jar game/mods/
           python3 - <<'PY'
           import json, urllib.request
           def get(u):
               return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'TastyMaccaroni/jsettings CI'})).read()
-          for project in ('embeddium', 'oculus', 'cubes-without-borders', 'essential'):
-              found = json.loads(get(f'https://api.modrinth.com/v2/project/{project}/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D'))
+          for project, want in (('sodium', '0.8.15'), ('iris', '1.8.14-beta.1'), ('cubes-without-borders', '5.0.0'), ('essential', '1.5.')):
+              found = json.loads(get(f'https://api.modrinth.com/v2/project/{project}/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D'))
               if not found:
                   print('using NOTHING for', project)
                   continue
-              f = next((f for f in found[0]['files'] if f['primary']), found[0]['files'][0])
+              v = next((v for v in found if want in v['version_number']), found[0])
+              f = next((f for f in v['files'] if f['primary']), v['files'][0])
               print('using', f['filename'])
               open('game/mods/' + f['filename'], 'wb').write(get(f['url']))
           PY
       - name: Launch the game
         run: |
+          # newest NeoForge for 1.21.1 (asking for "1.21.1" would also match 1.21.11)
+          NEO=$(curl -fsSL "https://maven.neoforged.net/api/maven/latest/version/releases/net%2Fneoforged%2Fneoforge?filter=21.1." | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+          echo "using NeoForge $NEO"
           timeout 900 xvfb-run -a -s "-screen 0 1920x1080x24" python3 -u .github/launch.py --main-dir "$PWD/mc" --work-dir "$PWD/game" \
-            start --jvm "$(which java)" --jvm-args "-Xmx3G -Djsettings.selftest=true" -u SettingsTester forge:1.20.1-47.4.0 > client.log 2>&1 || echo "game exit code $?"
+            start --jvm "$(which java)" --jvm-args "-Xmx3G -Djsettings.selftest=true" -u SettingsTester "neoforge:$NEO" > client.log 2>&1 || echo "game exit code $?"
           grep -F "[JSettings" client.log || true
           grep "game exit code" client.log || true
           grep -qF "SelfTest] DONE" client.log || { echo "===== the game never finished the check ====="; tail -150 client.log | cut -c1-260; cat game/crash-reports/* 2>/dev/null | head -60; echo "===== debug.log ====="; tail -120 game/logs/debug.log | cut -c1-600; find . -name "hs_err*" -exec head -60 {} +; }

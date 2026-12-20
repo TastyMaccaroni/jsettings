@@ -15,7 +15,7 @@ abstract class ToastComponentMixin {
 	@Inject(method = "addToast", at = @At("HEAD"), cancellable = true)
 	private void jsettings$skip(Toast toast, CallbackInfo ci) {
 		if (toast instanceof TutorialToast
-				|| (toast instanceof SystemToast system && system.getToken() == SystemToast.SystemToastIds.UNSECURE_SERVER_WARNING)) {
+				|| (toast instanceof SystemToast system && system.getToken() == SystemToast.SystemToastId.UNSECURE_SERVER_WARNING)) {
 			ci.cancel();
 		}
 	}

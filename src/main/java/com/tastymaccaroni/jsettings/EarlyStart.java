@@ -1,8 +1,8 @@
 package com.tastymaccaroni.jsettings;
 
-import net.minecraftforge.fml.loading.FMLLoader;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 
-/** Forge has no "before launch" step for mods; a mixin plugin is the one thing it runs before Minecraft reads options.txt. */
+/** NeoForge has no "before launch" step for mods; a mixin plugin is the one thing it runs before Minecraft reads options.txt. */
 public final class EarlyStart implements IMixinConfigPlugin {
 	static final Logger LOG = LoggerFactory.getLogger("JSettings");
 	static List<Applier.Setting> appliedNow = List.of();

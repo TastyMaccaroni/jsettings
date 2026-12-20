@@ -7,9 +7,10 @@
 # [modid some/file]    lines go into that .json or .toml config file instead
 
 [minecraft]
-# narrator off, no first-launch narrator screen (the mod also blocks the Ctrl+B narrator hotkey)
+# narrator off, no first-launch narrator screen, no Ctrl+B narrator hotkey
 narrator:0
 onboardAccessibility:false
+narratorHotkey:false
 
 # tutorials and warnings
 tutorialStep:none
@@ -65,11 +66,11 @@ notifications.general.group_message_notifications:false
 notifications.general.message_sound:false
 notifications.general.update_notifications:false
 
-# Oculus is Iris for Forge and kept its key names
-[oculus|iris]
+[iris|oculus]
 key_iris.keybind.reload:key.keyboard.unknown
 key_iris.keybind.toggleShaders:key.keyboard.unknown
 key_iris.keybind.shaderPackSelection:key.keyboard.unknown
+key_iris.keybind.wireframe:key.keyboard.unknown
 
 # Cubes Without Borders: the fullscreen:true above becomes borderless windowed
 [cwb config/cwb.json]

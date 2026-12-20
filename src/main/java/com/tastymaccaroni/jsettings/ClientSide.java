@@ -3,8 +3,8 @@ package com.tastymaccaroni.jsettings;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 final class ClientSide {
 	private ClientSide() {}
@@ -12,12 +12,12 @@ final class ClientSide {
 	private static boolean keysChecked;
 
 	static void register() {
-		MinecraftForge.EVENT_BUS.addListener(ClientSide::tick);
+		NeoForge.EVENT_BUS.addListener(ClientSide::tick);
 	}
 
-	private static void tick(TickEvent.ClientTickEvent event) {
+	private static void tick(ClientTickEvent.Post event) {
 		Minecraft mc = Minecraft.getInstance();
-		if (event.phase != TickEvent.Phase.END || mc.getOverlay() != null) return;
+		if (mc.getOverlay() != null) return;
 		if (!keysChecked) {
 			keysChecked = true;
 			bindLateKeys(mc);

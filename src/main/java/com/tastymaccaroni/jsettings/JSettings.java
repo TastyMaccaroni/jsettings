@@ -1,7 +1,7 @@
 package com.tastymaccaroni.jsettings;
 
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 @Mod("jsettings")
 public final class JSettings {

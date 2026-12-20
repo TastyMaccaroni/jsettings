@@ -21,8 +21,8 @@ import java.util.regex.Pattern;
 final class Applier {
 	private Applier() {}
 
-	/** options.txt data version of Minecraft 1.20.1; without it the game "upgrades" the file from an ancient format. */
-	private static final String DATA_VERSION = "3465";
+	/** options.txt data version of Minecraft 1.21.1; without it the game "upgrades" the file from an ancient format. */
+	private static final String DATA_VERSION = "3955";
 	private static final String OPTIONS = "options.txt";
 
 	record Setting(String modId, String file, String key, String value) {

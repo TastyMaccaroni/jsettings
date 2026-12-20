@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Files;
 import java.util.Objects;
@@ -60,6 +60,7 @@ final class SelfTest {
 		String none = "key.keyboard.unknown";
 		check("first screen is the title, not narrator setup", true, client.screen instanceof TitleScreen);
 		check("narrator", 0, o.narrator().get().getId());
+		check("narrator hotkey", false, o.narratorHotkey().get());
 		check("tutorial", TutorialSteps.NONE, o.tutorialStep);
 		check("skip multiplayer warning", true, o.skipMultiplayerWarning);
 		volume(o, SoundSource.MASTER, 100);
@@ -92,6 +93,7 @@ final class SelfTest {
 		key(o, "iris.keybind.reload", none);
 		key(o, "iris.keybind.toggleShaders", none);
 		key(o, "iris.keybind.shaderPackSelection", none);
+		key(o, "iris.keybind.wireframe", none);
 		essential("DisableAllNotifications", true);
 		essential("FriendConnectionStatus", false);
 		essential("MessageReceivedNotifications", false);
@@ -103,11 +105,11 @@ final class SelfTest {
 		try { cwb = Files.readString(FMLPaths.CONFIGDIR.get().resolve("cwb.json")); } catch (Exception ignored) { }
 		check("cubes without borders is borderless", true, cwb.contains("\"fullscreenMode\": \"BORDERLESS\""));
 
-		SystemToast.SystemToastIds unsecure = SystemToast.SystemToastIds.UNSECURE_SERVER_WARNING;
+		SystemToast.SystemToastId unsecure = SystemToast.SystemToastId.UNSECURE_SERVER_WARNING;
 		client.getToasts().addToast(SystemToast.multiline(client, unsecure, Component.literal("test"), Component.literal("test")));
-		client.getToasts().addToast(SystemToast.multiline(client, SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, Component.literal("test"), Component.literal("test")));
+		client.getToasts().addToast(SystemToast.multiline(client, SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal("test"), Component.literal("test")));
 		check("chat warning popup blocked", null, client.getToasts().getToast(SystemToast.class, unsecure));
-		check("other popups still work", true, client.getToasts().getToast(SystemToast.class, SystemToast.SystemToastIds.PERIODIC_NOTIFICATION) != null);
+		check("other popups still work", true, client.getToasts().getToast(SystemToast.class, SystemToast.SystemToastId.PERIODIC_NOTIFICATION) != null);
 
 		EarlyStart.LOG.info("[JSettings SelfTest] DONE pass={} fail={}", pass, fail);
 	}
